@@ -1,0 +1,6 @@
+interface:
+  display_name: "Use Siemens NX"
+  short_description: "Inspect NX parts or run the offline fit study"
+  default_prompt: "Use $use-nx to walk through the 2 mm connector shift and show why the wide panel needs no change."
+policy:
+  allow_implicit_invocation: true

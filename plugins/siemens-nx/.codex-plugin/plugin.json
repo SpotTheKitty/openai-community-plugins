@@ -1,0 +1,43 @@
+{
+  "name": "siemens-nx",
+  "version": "0.1.0-preview.1",
+  "description": "Inspect Siemens NX parts, preview one change on a copy and verify enclosure fit using paired STEP exports. Includes an offline engineering study.",
+  "author": {
+    "name": "Tony Loehr",
+    "url": "https://github.com/tonyloehr"
+  },
+  "homepage": "https://github.com/openai/community-plugins/tree/main/plugins/siemens-nx",
+  "repository": "https://github.com/openai/community-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "siemens",
+    "nx",
+    "nxopen",
+    "cad",
+    "step",
+    "clearance",
+    "engineering"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Siemens NX",
+    "shortDescription": "Inspect NX parts and check connector clearance.",
+    "longDescription": "Explore an offline connector fit study, measure paired STEP solids with an optional local CAD runtime and hand results to Physical Engineering. The experimental NXOpen provider targets licensed Windows NX 2512. Native execution requires local qualification and edits create separate candidates.",
+    "developerName": "Tony Loehr",
+    "category": "Developer Tools",
+    "websiteURL": "https://github.com/openai/community-plugins",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "brandColor": "#146B63",
+    "logo": "./assets/icon.svg",
+    "composerIcon": "./assets/icon.svg",
+    "defaultPrompt": [
+      "Use $use-nx to walk through the 2 mm connector shift and show why the wide panel needs no change.",
+      "Use $modify-nx-design to preview a cutout shift on a copy, preserving the holes and outside envelope.",
+      "Use $verify-nx-design to check the shifted and corrected panels at a 0.5 mm minimum and show the limiting pair."
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Modify an NX Design"
+  short_description: "Preview one expression change on a new part"
+  default_prompt: "Use $modify-nx-design to preview a cutout shift on a copy, preserving the holes and outside envelope."
+policy:
+  allow_implicit_invocation: false
