@@ -9,6 +9,7 @@ const [command, ...args] = process.argv.slice(2);
 const usage = [
   "node runtime/cli.mjs status | tools | example [case]",
   "node runtime/cli.mjs handoff <case> <new-directory>",
+  "node runtime/cli.mjs study <new-directory>",
   "node runtime/cli.mjs verify <directory> [request-sha256]",
   "node runtime/cli.mjs call <tool> [arguments-as-json]",
   "node runtime/cli.mjs change <part.prt> <expression> <expected-mm> <target-mm>",
@@ -19,6 +20,10 @@ try {
   else if (command === "example" && args.length <= 1)
     print(await tools.call("nx_review_example", args.length ? { case_id: args[0] } : {}));
   else if (command === "handoff" && args.length === 2) print(exampleHandoff(args[0], path.resolve(args[1])));
+  else if (command === "study" && args.length === 1) {
+    const { runStudy } = await import("../examples/port-shift/study.mjs");
+    print(await runStudy(path.resolve(args[0])));
+  }
   else if (command === "verify" && [1, 2].includes(args.length)) {
     const result = verify(path.resolve(args[0]), args[1]);
     print(result);

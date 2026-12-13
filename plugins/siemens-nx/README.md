@@ -1,15 +1,15 @@
 # Siemens NX for Codex
 
-**Does the enclosure still fit after the connector moves?** Start with [The 2 mm shift](examples/port-shift/README.md). Seven real STEP models let you find a collision, compare two possible fixes and recognize a panel that should stay unchanged. The [interactive review](examples/port-shift/index.html) opens locally in a browser.
+**Can we keep the panels we already cut?** A board revision moves connector J1 by 2 mm. The board outline and mounting pattern stay the same, but the connector hits the wall. Use [The 2 mm shift](examples/port-shift/README.md) to decide which panel still fits, what to change for the next batch and why moving an opening is different from widening it.
 
 [![Board B overlaps the original opening by 4 mm³. Recentering gives 1.50 mm of clearance.](examples/port-shift/overview.svg)](examples/port-shift/index.html)
 
-This independent community preview runs without Physical Engineering. It can also exchange a complete review with that plugin. It contains no Siemens binaries, licenses or customer models.
+This standalone community preview includes an [interactive review](examples/port-shift/index.html), a local solid checker and a [licensed NXOpen exercise](references/nxopen.md#run-the-licensed-test). The exercise creates a parametric panel, changes `port_center_x` on a copy and checks the reopened model. Physical Engineering is optional. No Siemens binaries, licenses or customer models are included.
 
 | What you want to do | What you need | Evidence you get |
 | --- | --- | --- |
 | Explore the example | Local browser, or Codex with Node.js 22.19+ | Six recorded cases, hashes and a cross-section calculation |
-| Measure real STEP files | Node and a local Python environment with Open CASCADE | Reopened solid geometry, closest points, common volume and STEP previews |
+| Measure STEP files and compare revisions | Node and a local Python environment with Open CASCADE | Reopened solids, closest points, collision volumes, material added and removed, and STEP previews |
 | Inspect, export or change a native part | A licensed Windows NX 2512 workstation and local qualification | Experimental NXOpen batch provider. Native execution still needs verification on the target build |
 | Review in Physical Engineering | The two STEP files and evidence folder, plus the reviewer's CAD runtime | A fresh fit report and optional revision tracking |
 
@@ -24,7 +24,7 @@ codex plugin add siemens-nx@community-plugins
 
 Start a new chat with Node on the host's PATH. Try this before configuring any CAD software.
 
-> Use $use-nx to walk through the 2 mm shift. Show where the connector collides, the smallest cutout move that meets the limit, and which panel I can leave alone.
+> Use $use-nx to review the 2 mm connector shift. Board B is frozen. Which panels can we keep? Can we recut panel A or do we need a new part? Show where material changes. Stop before editing.
 
 From this plugin directory you can also run the following commands without a Codex session. No npm install, compiler, network service or NX installation is needed for the first three commands.
 
@@ -48,7 +48,13 @@ export SIEMENS_NX_WORKSPACE="$(cd "$HOME/nx-review" && pwd -P)"
 
 On Windows, use `py -3.14 -m venv C:\nx-fit` followed by `C:\nx-fit\Scripts\python.exe -m pip install -r runtime\requirements.txt`. Set `SIEMENS_NX_FIT_PYTHON` to that Python executable. The fit environment is separate from the interpreter installed with NX.
 
-Restart Codex with the environment available to its process. A shell export in a different app does not configure an already running desktop client. Ask for a **fresh measurement** with [$verify-nx-design](skills/verify-nx-design/SKILL.md). To repeat it at the terminal, use the [two-case walkthrough](examples/port-shift/README.md#reproduce-it).
+From the installed plugin root, run the full study into a **new** directory. It needs only `SIEMENS_NX_FIT_PYTHON` and never launches NX. Open `change-review.md` in the output folder for the design decision, six measured assemblies, the interference solid and four material comparisons.
+
+```sh
+node runtime/cli.mjs study "$HOME/nx-review/port-shift"
+```
+
+For interactive tool calls, restart Codex with the environment available to its process. A shell export in a different app does not configure an already running desktop client. Ask for a **fresh measurement** with [$verify-nx-design](skills/verify-nx-design/SKILL.md). For step-by-step commands, see [Reproduce it](examples/port-shift/README.md#reproduce-it).
 
 For your own designs, see [handoff and verification](references/handoff.md). You can start with two owner-supplied STEP files or an NX export from this plugin. A fit requires explicit revisions, known solid counts, matching SHA-256 digests, confirmed placement and a minimum gap. Never accept a matching file hash as the fit decision.
 
@@ -74,6 +80,7 @@ The CLI uses the same tool registry. For a preview of the command surface run `n
 | Review, apply and reconcile an edit | `nx_plan_change`, `nx_apply_change`, `nx_operation_status` |
 | Create a review from a sample, NX operation or supplied files | `nx_prepare_example`, `nx_prepare_handoff`, `nx_prepare_step_pair` |
 | Remeasure solids or reconcile saved evidence | `nx_check_fit`, `nx_verify_handoff` |
+| Compare single-solid panel revisions against the same board | `nx_compare_revisions` |
 
 The local stdio server accepts typed requests. It exposes no arbitrary journal, shell command, network listener, output path, interpreter or confirmation override. The server config forwards only named operator settings. Native execution starts installed Siemens software with the user's permissions. Use trusted models, workspaces, interpreters and installation media. Staging cannot isolate malicious vendor extensions or other processes running as that user. Tool responses may include local paths, dimensions, expression names and fingerprints. Follow your organization's rules for sharing design information with Codex and with reviewers.
 

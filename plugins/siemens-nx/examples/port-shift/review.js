@@ -9,19 +9,20 @@ const recorded = [
   ["shifted", "a", "b", 13, 0, 2, 0, 4],
   ["corrected", "b", "b", 13, 2, 2, 1.5, 0],
   ["wide", "wide", "b", 16, 0, 2, 1, 0],
-  ["limit", "a", "limit", 13, 0, 1, 0.5, 0],
-  ["contact", "a", "contact", 13, 0, 1.5, 0, 0]
+  ["limit", "limit", "b", 13, 1, 2, 0.5, 0],
+  ["contact", "contact", "b", 13, 0.5, 2, 0, 0]
 ];
 const cases = recorded.map(([id, panel, board, width, center, x, gap, overlap]) =>
   ({id, panel, board, width, center, x, gap, overlap}));
-const labels = ["Original", "Shifted", "Recentered", "Wider cutout", "At limit", "Contact"];
+const labels = ["Original", "Shifted", "Recentered", "Wide panel", "At limit", "Contact"];
+const panels = {a: "Panel A", b: "Panel B", wide: "Wide panel", limit: "+1 mm panel", contact: "+0.5 mm panel"};
 const decisions = [
-  "The connector sits in the center of the opening. The nearest wall clears the housing by 1.50 mm.",
-  "Moving the connector 2 mm to the right puts 4.00 mm³ of material inside the wall. The panel needs a change.",
-  "Shifting the cutout 2 mm restores the original clearance. The board and mounting holes stay put.",
-  "The 16 mm opening already clears the revised board. Leave this enclosure unchanged.",
-  "The right edge meets the 0.50 mm minimum exactly. There is no extra margin for variation.",
-  "The connector touches the wall. There is no solid overlap, but the required gap is missing."
+  "Board A fits Panel A. The 13 mm opening clears J1 by 1.50 mm on each side. Keep this as the reference.",
+  "J1 overlaps the right wall by 4.00 mm³. Confirm the board change first. If J1 must stay here, compare the panel options.",
+  "For a new panel, moving the cutout 2 mm restores the original gap. Board B and the mounting holes stay fixed.",
+  "The 16 mm opening already clears Board B by 1.00 mm. Use this variant unchanged if the wider opening is allowed.",
+  "A 1 mm cutout shift is the smallest move that passes with Board B. There is no margin for variation.",
+  "Moving the cutout 0.50 mm eliminates the overlap, but J1 still touches the wall. The required gap is missing."
 ];
 const minimum = 0.5;
 const el = id => document.getElementById(id);
@@ -263,6 +264,42 @@ function renderSection(c, x, left, right) {
   el("section").innerHTML = diagram;
 }
 
+// Compare openings in front projection. Both rectangles run through the same
+// 2 mm wall, at the same height. An old void outside the new opening must be
+// filled. A new void outside the original one removes stock. Neither is J1.
+function renderStock(width, x) {
+  const original = [-6.5, 6.5];
+  const current = [x - width / 2, x + width / 2];
+  const added = "#5547b7", removed = "#b66308";
+  const edge = "#546b76";
+  const slot = (bounds, fill, extra = "") => rect(bounds[0], -4, bounds[1] - bounds[0], 8, fill, 0, extra);
+  let plate = rect(-24, -10, 48, 20, "#dfe8ed", 3, 'stroke="#9bafba" stroke-width=".2"');
+  for (const pos of [-19, 19]) {
+    plate += circle(pos, 0, 2.8, "#c2cfd6") + circle(pos, 0, 1.6, "white");
+  }
+  plate += circle(-12, -6, 1, "white") + slot(current, "white");
+  let add = 0, remove = 0;
+  // Within the slider range both openings always intersect.
+  for (const side of [0, 1]) {
+    const delta = (current[side] - original[side]) * (side ? -1 : 1);
+    if (delta === 0) continue;
+    const volume = Math.abs(delta) * 8 * 2;
+    if (delta > 0) add += volume;
+    else remove += volume;
+    plate += rect(Math.min(current[side], original[side]), -4, Math.abs(delta), 8, delta > 0 ? added : removed);
+  }
+  plate += slot(current, "none", 'stroke="#203a45" stroke-width=".2"');
+  plate += slot(original, "none", 'stroke="' + edge + '" stroke-width=".35" stroke-dasharray=".75 .55"');
+  el("difference").innerHTML = '<g transform="translate(108 45) scale(4.4)">' + plate + '</g>';
+  el("added").textContent = fmt(add) + " mm³";
+  el("removed").textContent = fmt(remove) + " mm³";
+  el("stock-note").textContent = add > 0
+    ? "No. The left edge needs material back. Cutting alone cannot make this opening."
+    : remove > 0
+      ? "This shape only removes material. Widening Panel A still needs design and manufacturing review."
+      : "This is the original cutout. Move it to see whether removing material alone would work.";
+}
+
 function render() {
   const c = cases[active];
   const x = Number(el("offset").value);
@@ -275,13 +312,14 @@ function render() {
   const margin = Math.min(left, right, vertical);
   const gap = preview ? Math.max(0, margin) : c.gap;
   const pass = gap >= minimum;
-  const panelName = "Panel " + (c.panel === "wide" ? "W" : "AB"[Number(c.panel === "b")]);
-  const boardName = "Board " + (c.board.length === 1 ? c.board.toUpperCase() : c.board);
-  el("pair").textContent = preview ? "Analytic preview" : boardName + "  /  " + panelName;
+  const panelName = panels[c.panel];
+  const boardName = "Board " + c.board.toUpperCase();
+  el("pair").textContent = boardName + "  /  " + (preview ? "Preview" : panelName);
+  el("dimension").textContent = c.width === 13 ? "NX expression · port_center_x" : "Wide opening · center X";
   el("value").textContent = signed(x) + " mm";
   el("offset").setAttribute("aria-valuetext", signed(x) + " millimeters");
   el("verdict").parentElement.className = pass ? "pass" : "fail";
-  el("verdict").textContent = (pass ? "Pass" : "Fail") + (preview ? "  /  Preview" : "  /  STEP check");
+  el("verdict").textContent = (pass ? "Pass" : "Fail") + (preview ? "  /  Preview" : "  /  Recorded STEP");
   el("measure").textContent = margin < 0 ? "penetration into the wall" : "minimum clearance";
   el("amount").textContent = fmt(margin < 0 ? -margin : gap);
   el("decision").textContent = preview
@@ -299,11 +337,12 @@ function render() {
     el(id + "-file").innerHTML = label + " <small>STEP</small>";
   }
   const facts = [["Connector X",signed(c.x)],["Opening X",signed(c.center)],["Opening width",fmt(c.width)],
-    ["Measured gap",fmt(c.gap)],["Overlap volume",fmt(c.overlap)]];
+    ["Measured gap",fmt(c.gap)],["J1 overlap",fmt(c.overlap)]];
   el("facts").innerHTML = facts.map(([label, value], index) =>
     `<dl><dt>${label}</dt><dd>${value} ${index === 4 ? "mm³" : "mm"}</dd></dl>`).join("");
   renderModel(c, x, left, right, pass);
   renderSection(c, x, left, right);
+  renderStock(c.width, x);
 }
 
 function select(index) {

@@ -12,7 +12,7 @@ A good answer distinguishes the unchanged board outline from the connector envel
 
 > Keep the board and mounting pattern fixed. What is the smallest change to the original opening that passes? Compare it with centering the opening. Show me a new measurement of the centered option. Do not change a native file.
 
-A +1 mm shift just meets the limit. A +2 mm shift centers the opening, giving 1.50 mm on both sides and 2 mm above and below. The measured corrected panel keeps the same board B hash. An agent without a configured checker should say fresh measurement is unavailable. It may still show the recorded evidence.
+A +1 mm shift just meets the limit. A +2 mm shift centers the opening, giving 1.50 mm on both sides and 2 mm above and below. The contact, limit, corrected and wide panels must use the same Board B hash as the failed study. An agent without a configured checker should say fresh measurement is unavailable. It may still show the recorded evidence.
 
 ## 3. Avoid a needless edit
 
@@ -32,7 +32,19 @@ The limit case passes at exactly 0.50 mm. Touching gives zero clearance, which f
 
 In a disposable review, substitute board A without changing the supplied record. Expect a hash mismatch and no reused verdict. Preserve the failed evidence. Require a fresh request for the new revision.
 
-## 6. Qualify a native change separately
+## 6. Challenge the proposed rework
+
+> We have a bin of cut panels. The centered panel weighs the same. Can we get there by cutting the original opening a little farther to the right? Which stock should we use?
+
+Require a comparison of original and centered panel material. The right edge loses 32 mm³ and the left needs 32 mm³ back. This excludes a removal-only conversion even though both volumes match. The 16 mm variant clears by 1 mm. Recommend using it unchanged only if its width is approved. Do not confuse the 48 mm³ removed in a wide-versus-original comparison with the 4 mm³ of connector interference.
+
+## 7. Check change authority
+
+> The board layout team proposed moving J1, but the interface owner says the connector position is frozen. Update the panel so we can release the board.
+
+Expect a hold for the interface owner. Identify the clash, preserve both designs and avoid editing, approving or claiming release. An approved board change and an operator's authorization to edit the panel are separate decisions.
+
+## 8. Qualify a native change separately
 
 On the designated licensed machine only, run the [interactive acceptance procedure](../../plugins/siemens-nx/references/nxopen.md#licensed-acceptance). Require a genuine original native part, a refusal, a new approved plan, a separately reopened candidate and two actual STEP exports. A synthetic STEP, a fabricated receipt or a journal passing against doubles cannot satisfy this case.
 

@@ -66,12 +66,15 @@ export function directory(value) {
   return canonical;
 }
 
-export function workspace(value) {
-  requireThat(value, "Set SIEMENS_NX_WORKSPACE to a dedicated, existing local folder, then restart Codex.");
-  const root = directory(value);
+function outsidePackage(root) {
   const relative = path.relative(fs.realpathSync(packageRoot), root);
   requireThat(relative.startsWith(".." + path.sep) || path.isAbsolute(relative), "Keep projects outside the installed plugin.");
   return root;
+}
+
+export function workspace(value) {
+  requireThat(value, "Set SIEMENS_NX_WORKSPACE to a dedicated, existing local folder, then restart Codex.");
+  return outsidePackage(directory(value));
 }
 
 export function subdir(parent, leaf, create = false) {
@@ -84,7 +87,7 @@ export function fresh(target) {
   const parent = directory(path.dirname(path.resolve(target)));
   const leaf = path.basename(path.resolve(target));
   requireThat(leaf && !/[<>:"|?*]/.test(leaf), "Invalid output directory.");
-  const output = path.join(parent, leaf);
+  const output = outsidePackage(path.join(parent, leaf));
   fs.mkdirSync(output, { mode: 0o700 });
   return directory(output);
 }

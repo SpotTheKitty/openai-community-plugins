@@ -29,18 +29,20 @@ function sample(caseId) {
     return blob;
   }
   const fixed = get(entry.panel), moving = get(entry.board);
-  const halfSlack = (entry.opening_width_mm - 10) / 2;
+  const [width, height] = data.geometry.connector_section_xz_mm;
+  const halfSlack = (entry.opening_width_mm - width) / 2;
+  const vertical = (data.geometry.aperture_height_mm - height) / 2;
   const offset = entry.connector_x_mm - entry.opening_x_mm;
-  const margin = halfSlack - Math.abs(offset);
+  const margin = Math.min(halfSlack - Math.abs(offset), vertical);
   const gap = Math.max(0, margin);
-  const overlap = Math.max(0, -margin) * 2 * 4; // wall thickness × connector height
+  const overlap = Math.max(0, -margin) * data.geometry.panel_size_xyz_mm[1] * height;
   const pass = margin >= data.minimum_mm;
   requireThat(near(entry.signed_margin_mm, margin) && near(entry.measured_mm, gap)
     && near(entry.overlap_mm3, overlap) && entry.status === (pass ? "pass" : "fail"),
     "Example geometry record disagrees with the analytic section.");
   const decision = pass ? { action: "keep", shift_mm: 0 } : {
     action: "review", minimum_shift_mm: Math.sign(offset) * (data.minimum_mm - margin),
-    recenter_shift_mm: offset, recentered_gap_mm: halfSlack,
+    recenter_shift_mm: offset, recentered_gap_mm: Math.min(halfSlack, vertical),
   };
   return { data, entry, decision, fixed, moving };
 }
@@ -48,10 +50,21 @@ function sample(caseId) {
 export function example(caseId) {
   return {
     scope: "Synthetic STEP evidence and analytic section check. No live NX or new CAD measurement.",
+    brief: "Board B is fixed after the baseline. Keep the mounting pattern and datum. Distinguish new panels from already-cut stock.",
     viewer: path.join(exampleRoot, "index.html"), minimum_mm: 0.5,
     results: (caseId ? [caseId] : cases).map(key => {
       const { data, entry, decision } = sample(key);
-      return { ...entry, decision, panel_sha256: data.files[entry.panel].sha256,
+      const original = data.cases.find(row => row.id === "shifted");
+      const half = entry.opening_width_mm / 2, originalHalf = original.opening_width_mm / 2;
+      const commonWidth = Math.max(0, Math.min(originalHalf, entry.opening_x_mm + half)
+        - Math.max(-originalHalf, entry.opening_x_mm - half));
+      const section = data.geometry.aperture_height_mm * data.geometry.panel_size_xyz_mm[1];
+      const from_panel_a = {
+        method: "Analytic rectangular cutout. Use nx_compare_revisions for a fresh solid difference.",
+        removed_mm3: (entry.opening_width_mm - commonWidth) * section,
+        added_mm3: (original.opening_width_mm - commonWidth) * section,
+      };
+      return { ...entry, decision, from_panel_a, panel_sha256: data.files[entry.panel].sha256,
         board_sha256: data.files[entry.board].sha256 };
     }),
   };
@@ -130,7 +143,8 @@ export function makeReview(root, args) {
 function reconcileFit(folder, request, fixedCount, requestHash) {
   const expectedPairs = fixedCount * request.board_solids;
   const fit = subdir(folder, "fit");
-  const report = jsonFile(path.join(fit, "fit.json"));
+  const reportData = read(path.join(fit, "fit.json"), 8 * 1024 * 1024);
+  const report = parseJSON(reportData);
   const { summary, settings, pairs, inputs } = report;
   requireThat(inputs?.fixed?.sha256 === request.fixed_sha256 && inputs?.moving?.sha256 === request.moving_sha256
     && summary?.minimum_mm === request.minimum_mm && settings?.min_mm === request.minimum_mm
@@ -164,9 +178,17 @@ function reconcileFit(folder, request, fixedCount, requestHash) {
     const distance = Math.hypot(...a.map((x, i) => x - b[i]));
     requireThat(pair.intersections.length > 0 || Math.abs(distance - pair.distance_mm) <= 1e-6,
       "Closest points disagree with separation.");
-    if (pair.distance_mm < minimum) { minimum = pair.distance_mm; limiting = pair; }
+    // A touching pair and an actual clash both have zero separation. Name
+    // the interference first even if the STEP reader returned contact first.
+    if (pair.distance_mm < minimum || (pair.distance_mm === minimum
+      && !limiting.intersections.length && pair.intersections.length)) {
+      minimum = pair.distance_mm;
+      limiting = pair;
+    }
     for (const patch of pair.intersections) {
-      requireThat(pair.distance_mm === 0 && Number.isFinite(patch?.volume_mm3) && patch.volume_mm3 > 0,
+      requireThat(pair.distance_mm === 0 && Number.isFinite(patch?.volume_mm3) && patch.volume_mm3 > 0
+        && Array.isArray(patch.bounds_mm) && patch.bounds_mm.length === 2 && patch.bounds_mm.every(vec)
+        && patch.bounds_mm[0].every((x, axis) => x < patch.bounds_mm[1][axis]),
         "Invalid interference evidence.");
       collisions++;
       volume += patch.volume_mm3;
@@ -185,8 +207,9 @@ function reconcileFit(folder, request, fixedCount, requestHash) {
     if (standalone) requireThat(report.outputs?.[name]?.sha256 === sha256(geometry), "Fit output digest mismatch.");
   }
   requireThat(collisions || !fs.existsSync(path.join(fit, "interference.step")), "Unexpected interference export.");
-  return { status, measured_mm: minimum, overlap_count: collisions, pairwise_overlap_mm3: volume,
+  return { status, fit_sha256: sha256(reportData), measured_mm: minimum, overlap_count: collisions, pairwise_overlap_mm3: volume,
     limiting_pair: [limiting.fixed, limiting.moving], closest_mm: limiting.closest_mm,
+    first_interference_bounds_mm: limiting.intersections[0]?.bounds_mm ?? null,
     output_digests_verified: standalone, solid_pairs: pairs.length,
     preview_check: standalone ? "Matched the standalone report." : "Use the separate Physical Engineering exchange record.",
     method: "Checked supplied solid-pair report against the two input hashes, pose and requested minimum." };
@@ -233,6 +256,7 @@ export function verify(folder, expectedDigest) {
     fixedCount = validateSnapshot(manifest.snapshot).body_count;
   }
   const result = { kind: manifest.kind, request_sha256: receipt.request_sha256, files_match: true,
+    enclosure_sha256: request.fixed_sha256, board_sha256: request.moving_sha256, board_revision: request.board_revision,
     minimum_mm: request.minimum_mm, expected_solids: [fixedCount, request.board_solids], status: "unknown",
     scope: "Nominal placed STEP pair only. Confirm revision, datum and coverage with the source owner." };
   if (!fs.existsSync(path.join(project, "fit"))) return { ...result, reason: "No fit report yet." };

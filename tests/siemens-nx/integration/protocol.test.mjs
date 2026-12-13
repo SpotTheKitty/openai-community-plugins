@@ -51,7 +51,11 @@ test("the catalog and a clean copied installation need no sibling or checked-out
   const [hello, list, status, example, ping] = runServer(installed, server.args, messages);
   assert.equal(hello.result.serverInfo.version, manifest.version);
   assert.equal(hello.result.protocolVersion, "2025-06-18");
-  assert.equal(new Set(list.result.tools.map(x => x.name)).size, 14);
+  assert.equal(new Set(list.result.tools.map(x => x.name)).size, 15);
+  const comparison = list.result.tools.find(x => x.name === "nx_compare_revisions");
+  assert.equal(comparison.annotations.readOnlyHint, true);
+  assert.deepEqual(comparison.inputSchema.required.sort(),
+    ["after_request_sha256", "after_review_id", "before_request_sha256", "before_review_id"]);
   assert.equal(status.result.structuredContent.native_edits_enabled, false);
   assert.equal(status.result.structuredContent.license, "not probed");
   const result = example.result.structuredContent;

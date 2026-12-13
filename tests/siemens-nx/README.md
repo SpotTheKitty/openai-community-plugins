@@ -14,7 +14,7 @@ The master discovers all Node test files and Python `test_*.py` modules, then ru
 | Protocol and security | Initialize over actual stdio, list and call tools, bound request size, reject extra arguments, unexpected paths, aliases, duplicate keys, invalid units, substituted files and inconsistent measurement summaries |
 | Native source | Exercise the fixed NXOpen journal against doubles and the Node transaction against an injected process double. Simulate refusal, expiry during confirmation, changed sources and geometry, failed translation and uncertain completion |
 | Study | Compare the shipped STEP hashes and analytical volumes, run all six recorded decisions, test the slider, front projection, reset, source links and the generated [overview](../../plugins/siemens-nx/examples/port-shift/overview.svg). The JavaScript unit checks exercise handlers without a browser |
-| Optional OCP | Reopen the actual solids, compute all 17 pairs per case, check containment and compare two-sided material differences for the nominal, shifted and wider panels |
+| Optional OCP | Reopen the actual solids, compute all 17 pairs per case, check containment, compare all five panels with solids built from the drawing dimensions and test the one-command study in a detached install |
 | Optional Physical Engineering | Regenerate all seven models, inspect and remeasure them with the PE CLIs, reimport assemblies, check the failing solid, reconcile an NX-format handoff and trace changed inputs |
 | Optional licensed NX | Author, inspect, decline, edit, save, reopen, translate and measure a real native synthetic part on an interactive Windows NX 2512 workstation |
 
@@ -37,7 +37,9 @@ To include a real local Codex install, set `NX_TEST_CODEX=1` with a supported Co
 NX_TEST_CODEX=1 NX_EXAMPLE_PE_RUNTIME="$PE_RUNTIME" npm run test:siemens-nx
 ```
 
-For a live Windows qualification, follow the [licensed procedure](../../plugins/siemens-nx/references/nxopen.md#licensed-acceptance) with `NX_REQUIRE_LIVE=1`. It requires operator participation, a trusted launcher pin and a fresh private workspace. The live flag on any other platform fails. Record the precise NX maintenance release, Windows build, license features and actual evidence. Doubles, successful installation and standalone STEP checks cannot qualify a native release.
+For a live Windows qualification, follow the [licensed procedure](../../plugins/siemens-nx/references/nxopen.md#run-the-licensed-test) with `NX_REQUIRE_LIVE=1`. Both the master and the installed package run the same [example](../../plugins/siemens-nx/examples/port-shift/qualify.mjs). It requires operator participation, a trusted launcher pin and a fresh private workspace. The live flag on any other platform fails. Record the precise NX maintenance release, Windows build, license features and actual evidence. Doubles, successful installation and standalone STEP checks cannot qualify a native release.
+
+From an installed package with only Node and the configured OCP interpreter, run `node runtime/cli.mjs study <new-directory>`. Expect a Markdown review and JSON record for six fits and four solid comparisons. Check that all five post-baseline fits used identical Board B bytes. A centered candidate must remove 32 mm³ on the right and add 32 mm³ on the left. The original wide option needs no change to fit. When comparing that wider shape to panel A, expect 48 mm³ removed and zero added.
 
 ## Visual and engineering review
 

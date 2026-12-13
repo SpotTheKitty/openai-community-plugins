@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { spawn } from "node:child_process";
-import { id, jsonFile, packageRoot, Refusal, requireThat, subdir } from "./files.mjs";
+import { execFile, spawn } from "node:child_process";
+import { isDeepStrictEqual, promisify } from "node:util";
+import { id, jsonFile, packageRoot, parseJSON, Refusal, requireThat, subdir } from "./files.mjs";
 import { Native, measure, operationStatus, readiness } from "./native.mjs";
 import { cases, example, makeReview, verify } from "./review.mjs";
 
@@ -73,6 +74,36 @@ async function runFit(native, args) {
   return { ...result, folder, measurement: "Fresh local Open CASCADE solid check" };
 }
 
+async function compareRevisions(native, args) {
+  requireThat(args.before_review_id !== args.after_review_id, "Choose two distinct reviews.");
+  const [beforeDir, afterDir] = [args.before_review_id, args.after_review_id]
+    .map(review_id => reviewPath(native, { review_id }));
+  const before = verify(beforeDir, args.before_request_sha256);
+  const after = verify(afterDir, args.after_request_sha256);
+  requireThat(before.status !== "unknown" && after.status !== "unknown", "Measure both reviews first.");
+  requireThat(before.expected_solids[0] === 1 && after.expected_solids[0] === 1,
+    "Compare one solid enclosure per revision.");
+  requireThat(before.board_sha256 === after.board_sha256 && before.board_revision === after.board_revision
+    && before.expected_solids[1] === after.expected_solids[1] && before.minimum_mm === after.minimum_mm,
+    "Keep the same board revision, digest, population and clearance requirement.");
+  const python = interpreter(native.env);
+  const files = [beforeDir, afterDir].map(dir => path.join(dir, "exchange", "enclosure.step"));
+  const { stdout } = await promisify(execFile)(python, [
+    "-I", "-B", path.join(packageRoot, "runtime", "compare_solids.py"), ...files,
+  ], { cwd: packageRoot, shell: false, windowsHide: true, timeout: 300000, maxBuffer: 128 * 1024 })
+    .catch(() => { throw new Refusal("Solid comparison failed. Check the OCP runtime and both STEP revisions."); });
+  const change = parseJSON(stdout);
+  requireThat(change.before_sha256 === before.enclosure_sha256 && change.after_sha256 === after.enclosure_sha256
+    && [change.added_mm3, change.removed_mm3].every(v => Number.isFinite(v) && v >= 0)
+    && isDeepStrictEqual(before, verify(beforeDir, args.before_request_sha256))
+    && isDeepStrictEqual(after, verify(afterDir, args.after_request_sha256)),
+    "Evidence changed during the comparison. Recheck both reviews.");
+  return { ...change, ...args, before, after,
+    material: change.added_mm3 > 0 ? "The new shape requires material absent from the original. Removal alone cannot produce it."
+      : "No added material detected. Manufacturing feasibility still needs review.",
+    scope: "Fresh two-way STEP difference. Fits are reconciled from the supplied reports. First 16 regions per direction shown." };
+}
+
 function describe(result, field = "expressions", index = 0) {
   const { snapshot, source_sha256 } = result;
   const { units, managed, nx_version, bounds_mm, body_count, feature_count } = snapshot;
@@ -129,6 +160,9 @@ export function registry(native = new Native()) {
     review, true, a => runFit(native, a));
   add("nx_verify_handoff", "Reconcile a saved fit report with its original request, pose, file digests and measured solid pairs.",
     review, false, a => verify(reviewPath(native, a), a.request_sha256));
+  add("nx_compare_revisions", "Compare two measured single-solid enclosures against one unchanged board. Locate removed and added material with local OCP.",
+    { before_review_id: identifier, before_request_sha256: digest, after_review_id: identifier, after_request_sha256: digest },
+    false, a => compareRevisions(native, a));
   return {
     list: () => [...entries.values()].map(entry => entry.definition),
     async call(name, args) {

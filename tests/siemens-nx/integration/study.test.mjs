@@ -58,6 +58,36 @@ test("slider keeps the saved record, changes projection and honors the vertical 
   assert.equal(Number(element("offset").value), 0);
 });
 
+test("the stock comparison distinguishes material changes from connector interference", () => {
+  const { element, select, move } = study();
+  const check = (added, removed) => {
+    assert.equal(element("added").textContent, added.toFixed(2) + " mm³");
+    assert.equal(element("removed").textContent, removed.toFixed(2) + " mm³");
+    assert.doesNotMatch(element("difference").innerHTML, /NaN|undefined|Infinity/);
+    assert.match(element("stock-note").textContent,
+      added ? /needs material back/ : removed ? /only removes material/ : /original cutout/);
+  };
+  for (const [id, added, removed] of [
+    ["shifted", 0, 0], ["contact", 8, 8], ["limit", 16, 16], ["corrected", 32, 32], ["wide", 0, 48],
+  ]) {
+    select(id);
+    check(added, removed);
+    assert.match(element("pair").textContent, /Board B/);
+    assert.equal(element("board-file").getAttribute("href"), "step/board-b.step");
+    assert.match(element("verdict").textContent, /Recorded STEP/);
+  }
+  // A wider opening can move 1.5 mm before leaving the old left edge exposed.
+  const record = element("facts").innerHTML;
+  move(1.5);
+  check(0, 48);
+  move(1.55);
+  check(0.8, 48.8);
+  assert.match(element("verdict").textContent, /Preview/);
+  assert.equal(element("facts").innerHTML, record);
+  element("reset").trigger();
+  check(0, 48);
+});
+
 test("the packaged Markdown preview is generated from the same two interactive cases", () => {
   assert.equal(fs.readFileSync(path.join(fixture, "overview.svg"), "utf8"), preview());
 });

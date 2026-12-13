@@ -1,6 +1,8 @@
 # NXOpen batch provider
 
-**Qualification status** — The target is Siemens NX 2512 on Windows with the installed NXOpen Python bindings, modeling license and STEP translator. Portable journal tests use doubles. The optional live harness runs the actual NXOpen provider and an Open CASCADE reader. A licensed run on the target build is still required. An installed launcher or a successful offline example provides no evidence of native execution.
+**Qualification status**
+
+The target is Siemens NX 2512 on Windows with the installed NXOpen Python bindings, modeling license and STEP translator. Portable journal tests use doubles. The optional live harness runs the actual NXOpen provider and an Open CASCADE reader. A licensed run on the target build is still required. An installed launcher or a successful offline example provides no evidence of native execution.
 
 ## What runs
 
@@ -28,7 +30,11 @@ The STEP request selects solid bodies, excludes curves, sheets and annotations, 
 
 ## Run the licensed test
 
-Run from the repository root in PowerShell on an interactive Windows desktop. Use the [plugin setup guide](../README.md) to prepare a trusted launcher and a separate Python environment with the pinned [OCP dependency](../runtime/requirements.txt). Obtain the approved launcher SHA-256 independently from the NX administrator or verified installer. Substitute local paths and the approved digest below.
+**Can a new panel clear Board B without moving the mounting pattern?** In this exercise the board owner has approved the new position of J1. Keep the populated board, placement, hole pattern, outside envelope and 13 × 8 mm opening size fixed. The proposed change is to move the opening 2 mm right in a new panel revision.
+
+The [installed example](../examples/port-shift/qualify.mjs) uses NXOpen to build an editable panel, inspect it and regenerate a separate copy. It uses the standalone Open CASCADE checker to measure the two STEP exports against the same Board B. No repository checkout, Physical Engineering installation or existing CAD project is needed. This is a batch workflow. The Windows prompts are interactive, and the script never drives a running NX editor.
+
+Start a fresh PowerShell session in the **installed Siemens NX plugin directory** on an interactive Windows NX 2512 workstation with Node.js 22.19 or later. Use the [setup guide](../README.md) to prepare a trusted launcher and a separate Python environment with the pinned [OCP dependency](../runtime/requirements.txt). Obtain the approved launcher SHA-256 independently from the NX administrator or verified installer. Substitute local paths and the approved digest below.
 
 ```powershell
 $env:SIEMENS_NX_RUNNER = 'C:\Program Files\Siemens\NX2512\NXBIN\run_journal.exe'
@@ -39,7 +45,7 @@ New-Item -ItemType Directory -Path $env:SIEMENS_NX_WORKSPACE -ErrorAction Stop |
 $env:SIEMENS_NX_ALLOW_EDIT = '1'
 $env:NX_REQUIRE_LIVE = '1'
 try {
-    npm run test:siemens-nx
+    node examples/port-shift/qualify.mjs
     if ($LASTEXITCODE -ne 0) { throw 'NX qualification failed. Inspect retained evidence.' }
 } finally {
     Remove-Item Env:NX_REQUIRE_LIVE, Env:SIEMENS_NX_ALLOW_EDIT
@@ -48,7 +54,19 @@ try {
 
 The first prompt tests refusal. Verify the console's operation ID and part digest, then choose **No**. The second prompt uses a fresh operation ID. Verify the same original digest and the proposed 0 to +2 mm change to `port_center_x`. Choose **Yes** only for that synthetic fixture. An unexpected prompt, missing license, mismatched hash or failed translation is a reason to stop and inspect the run. A timeout leaves the operation unresolved. Follow [recovery](../README.md#recover-an-interrupted-operation) before retrying.
 
-The test creates unique files under `inputs`, operation receipts and outputs under `operations`, and review pairs under `reviews`. It retains a run summary and links by ID under `qualification/<run-id>`. The harness never replaces an existing input or deletes a prior run. Compare the two retained fits and both solid comparisons. At a 0.5 mm minimum, the original must have 4 mm³ of overlap with board B. The corrected pair must have 1.5 mm of clearance and no overlap. Each exported panel must agree with the corresponding reference solid to within 0.01 mm³ of combined missing and extra material. The independent reader checks both subtraction directions to catch changes such as a mirrored datum even when the total volume matches.
+### Read the change record
+
+The console prints a new `qualification/<run-id>` folder. Open `change-review.md` for links to the native parts, translated panels, fit assemblies and measurements. Check `completed.json` for a successful run or `failed.json` for a stopped phase. Missing completion evidence leaves the result unknown. Keep the original files in `inputs` and retain the whole workspace. The example uses new names for each run.
+
+| Evidence | What to inspect |
+| --- | --- |
+| `fixture.json`, `inspection.json`, `edit.json` | Open the two `operations/<operation_id>/candidate.prt` files separately in NX. In Expressions, compare `port_center_x`. In Part Navigator, inspect the cut and its parents. Preserve the originals without saving. |
+| `original-fit.json`, `corrected-fit.json` | Use each `review_id` to open `reviews/<review_id>/fit/fit.step`. All 17 board solids must be checked. Only the original review should contain `fit/interference.step`. J1 must go from 4 mm³ of interference to a 1.50 mm gap at the same 0.50 mm minimum. |
+| `comparison.json` | The revised panel loses 32 mm³ on the right, from X = 6.5 to 8.5 mm. It gains 32 mm³ on the left, from X = −6.5 to −4.5 mm. Both strips span the full 2 mm wall and 8 mm aperture height. |
+
+The net change in volume is zero, but the existing part cannot be converted by removal alone. Treat the result as a **new panel candidate**. Stock disposition, manufacturing tolerances, mating access and design release need their own review. Each exported panel must also agree with its placed reference solid to within 0.01 mm³ of combined missing and extra material. That numerical comparison threshold is specific to this example.
+
+The repository's `npm run test:siemens-nx` command runs the same example after the portable suite when `NX_REQUIRE_LIVE=1`. Leave that flag unset for ordinary checks.
 
 ## Licensed acceptance
 

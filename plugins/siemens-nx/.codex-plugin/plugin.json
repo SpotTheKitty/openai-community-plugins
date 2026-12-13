@@ -1,7 +1,7 @@
 {
   "name": "siemens-nx",
-  "version": "0.1.0-preview.1",
-  "description": "Inspect Siemens NX parts, preview one change on a copy and verify enclosure fit using paired STEP exports. Includes an offline engineering study.",
+  "version": "0.1.0-preview.2",
+  "description": "Inspect an NX part, revise a named dimension on a copy and compare what changed. Check enclosure clearance and material differences with local STEP files.",
   "author": {
     "name": "Tony Loehr",
     "url": "https://github.com/tonyloehr"
@@ -22,8 +22,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Siemens NX",
-    "shortDescription": "Inspect NX parts and check connector clearance.",
-    "longDescription": "Explore an offline connector fit study, measure paired STEP solids with an optional local CAD runtime and hand results to Physical Engineering. The experimental NXOpen provider targets licensed Windows NX 2512. Native execution requires local qualification and edits create separate candidates.",
+    "shortDescription": "Review NX part changes and check fit.",
+    "longDescription": "Find which component collides, compare cutout revisions and see where material must be added or removed. Measure STEP solids locally without a second plugin. The experimental NXOpen provider targets licensed Windows NX 2512 and saves reviewed expression edits on separate copies. Run the included native example before relying on that workflow.",
     "developerName": "Tony Loehr",
     "category": "Developer Tools",
     "websiteURL": "https://github.com/openai/community-plugins",
@@ -35,9 +35,9 @@
     "logo": "./assets/icon.svg",
     "composerIcon": "./assets/icon.svg",
     "defaultPrompt": [
-      "Use $use-nx to walk through the 2 mm connector shift and show why the wide panel needs no change.",
-      "Use $modify-nx-design to preview a cutout shift on a copy, preserving the holes and outside envelope.",
-      "Use $verify-nx-design to check the shifted and corrected panels at a 0.5 mm minimum and show the limiting pair."
+      "Use $use-nx to review the 2 mm connector shift. Which panels can we keep, and can we recut existing stock?",
+      "Use $modify-nx-design to plan a 2 mm cutout shift on a copy. Keep the mounts and datum fixed. Stop before applying it.",
+      "Use $verify-nx-design to compare the +1 mm and +2 mm cutouts with Board B fixed. Show clearance and material added or removed."
     ]
   }
 }

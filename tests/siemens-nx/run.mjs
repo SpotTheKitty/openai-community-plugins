@@ -22,5 +22,6 @@ const tests = fs.readdirSync(suite, { recursive: true }).filter(name => name.end
 if (!tests.length) throw new Error("Missing NX tests");
 run(process.execPath, ["--test", "--test-concurrency=1", ...tests]);
 run(env.NX_TEST_PYTHON, ["-B", "-m", "unittest", "discover", "-s", suite, "-p", "test_*.py", "-v"]);
-if (env.NX_REQUIRE_LIVE === "1") run(process.execPath, [path.join(suite, "licensed", "qualify.mjs")]);
+if (env.NX_REQUIRE_LIVE === "1")
+  run(process.execPath, [path.join(repo, "plugins", "siemens-nx", "examples", "port-shift", "qualify.mjs")]);
 else console.log("SKIP licensed Siemens NX execution. Use NX_REQUIRE_LIVE=1 on the designated Windows desktop.");

@@ -22,10 +22,11 @@ sys.path.insert(0, str(PE))
 from assembly_fit import inspect, inventory  # noqa: E402
 
 
-PANELS = {'a': (13, 0), 'b': (13, 2), 'wide': (16, 0)}
-BOARDS = {'a': 0, 'b': 2, 'limit': 1, 'contact': 1.5}
+# The ECAD revision is fixed. Each proposal changes the mounted panel only.
+PANELS = {'a': (13, 0), 'b': (13, 2), 'wide': (16, 0), 'limit': (13, 1), 'contact': (13, 0.5)}
+BOARDS = {'a': 0, 'b': 2}
 TESTS = [('baseline', 'a', 'a'), ('shifted', 'a', 'b'), ('corrected', 'b', 'b'),
-         ('wide', 'wide', 'b'), ('limit', 'a', 'limit'), ('contact', 'a', 'contact')]
+         ('wide', 'wide', 'b'), ('limit', 'limit', 'b'), ('contact', 'contact', 'b')]
 MINIMUM = 0.5
 STAMP = '2026-12-12T00:00:00'  # Fixed fixture identifier, not the test execution time.
 

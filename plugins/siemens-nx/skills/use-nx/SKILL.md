@@ -9,7 +9,9 @@ Start with the user's decision, part revision and whether they want an example, 
 
 ## Try the example
 
-Run `nx_review_example`. Open the returned local viewer or link to [The 2 mm shift](../../examples/port-shift/index.html). Explain the baseline, the failed change, the smallest move that meets the requirement, the recentered option and the wider panel that needs no edit. Distinguish the supplied solid measurements from the slider and arithmetic. For new solid measurements, use [Verify an NX Design](../verify-nx-design/SKILL.md). No license or download is needed to view the study.
+Run `nx_review_example`. Open the returned local viewer or link to [The 2 mm shift](../../examples/port-shift/index.html). First establish who owns J1. If moving it was not approved, return the proposal for review. For the exercise, assume the new location is approved and hold Board B fixed after the baseline.
+
+Distinguish the failed panel, the smallest passing shift, the centered option for new production and the wide panel that needs no edit. Explain why adding material on the left rules out a simple recut. Separate the recorded solid measurements from the slider and arithmetic. For new measurements follow [Verify an NX Design](../verify-nx-design/SKILL.md). Only an explicit request to run the [licensed exercise](../../references/nxopen.md#run-the-licensed-test) authorizes creating a native training part. Never enable editing or answer its prompts on behalf of the operator.
 
 ## Inspect a real part
 

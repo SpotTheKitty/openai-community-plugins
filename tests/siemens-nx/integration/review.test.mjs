@@ -98,6 +98,24 @@ test("report reconciliation rejects incomplete, stale, inconsistent or different
   const report = path.join(fit, "fit.json");
   writeJSON(report, base);
   assert.equal(verify(folder, request_sha256).status, "pass");
+  const collision = structuredClone(base);
+  for (const pair of collision.pairs) {
+    pair.distance_mm = 0;
+    pair.closest_mm = [[0, 0, 0], [0, 0, 0]];
+  }
+  const bounds = [[6.5, 0, -2], [7, 2, 2]];
+  collision.pairs[1].moving = "moving/J1[1]";
+  collision.pairs[1].intersections.push({ volume_mm3: 4, bounds_mm: bounds });
+  Object.assign(collision.summary, { measured_mm: 0, status: "fail", overlap_count: 1, pairwise_overlap_mm3: 4 });
+  fs.writeFileSync(path.join(fit, "interference.step"), cad("panel-a"));
+  fs.writeFileSync(report, JSON.stringify(collision));
+  const failure = verify(folder, request_sha256);
+  assert.equal(failure.limiting_pair[1], "moving/J1[1]");
+  assert.deepEqual(failure.first_interference_bounds_mm, bounds);
+  collision.pairs[1].intersections[0].bounds_mm.reverse();
+  fs.writeFileSync(report, JSON.stringify(collision));
+  assert.throws(() => verify(folder, request_sha256), /interference/);
+  fs.unlinkSync(path.join(fit, "interference.step"));
   for (const mutate of [r => r.pairs.pop(), r => { r.pairs[1] = r.pairs[0]; }, r => { r.pairs[1].fixed = "extra"; },
     r => { r.summary.status = "fail"; }, r => { r.settings.min_mm = 0.1; }, r => { r.settings.rotate_deg[2] = 180; },
     r => { r.pairs[0].distance_mm = -1; }, r => { r.pairs[0].closest_mm[0][0] = 4; },
@@ -116,6 +134,7 @@ test("owner-supplied STEP goes through the installed OCP checker and detects alt
     const { folder, review_id, request_sha256 } = await tools.call("nx_prepare_step_pair", args);
     const result = await tools.call("nx_check_fit", { review_id, request_sha256 });
     assert.equal(result.status, "fail");
+    assert.deepEqual(result.first_interference_bounds_mm, [[6.5, 0, -2], [7, 2, 2]]);
     assert(Math.abs(result.pairwise_overlap_mm3 - 4) < 1e-7);
     assert.deepEqual(jobs, []);
     fs.appendFileSync(path.join(folder, "fit/interference.step"), " ");

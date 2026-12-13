@@ -21,8 +21,8 @@ EXPECTED = {
     'shifted': ('a', 'b', 0, 4, 'fail'),
     'corrected': ('b', 'b', 1.5, 0, 'pass'),
     'wide': ('wide', 'b', 1, 0, 'pass'),
-    'limit': ('a', 'limit', .5, 0, 'pass'),
-    'contact': ('a', 'contact', 0, 0, 'fail'),
+    'limit': ('limit', 'b', .5, 0, 'pass'),
+    'contact': ('contact', 'b', 0, 0, 'fail'),
 }
 
 
@@ -70,15 +70,15 @@ class PortShiftExample(unittest.TestCase):
                     self.assertEqual(info['volume_mm3'], self.data['files']['step/board-a.step']['volume_mm3'])
 
     def test_six_analytic_results(self):
-        self.assertCountEqual([c['id'] for c in self.data['cases']], EXPECTED)
+        self.assertEqual([c['id'] for c in self.data['cases']], list(EXPECTED))
         for case in self.data['cases']:
             with self.subTest(case=case['id']):
                 panel, board, gap, volume, status = EXPECTED[case['id']]
                 self.assertEqual(case['panel'], f'step/panel-{panel}.step')
                 self.assertEqual(case['board'], f'step/board-{board}.step')
                 width = 16 if panel == 'wide' else 13
-                center = 2 if panel == 'b' else 0
-                connector = {'a': 0, 'b': 2, 'limit': 1, 'contact': 1.5}[board]
+                center = {'a': 0, 'b': 2, 'wide': 0, 'limit': 1, 'contact': .5}[panel]
+                connector = {'a': 0, 'b': 2}[board]
                 self.assertEqual((case['opening_width_mm'], case['opening_x_mm'], case['connector_x_mm']),
                                  (width, center, connector))
                 margin = (width - 10) / 2 - abs(connector - center)
@@ -91,6 +91,9 @@ class PortShiftExample(unittest.TestCase):
                 self.assertEqual(case['overlap_count'], int(volume > 0))
                 self.assertEqual(case['status'], status)
                 self.assertEqual(case['limiting_pair'], ['fixed', 'moving/J1[1]'])
+                if case['id'] in ('limit', 'contact'):
+                    # Right wall and J1 edge. Y and Z are non-unique along the faces.
+                    self.assertEqual([pt[0] for pt in case['closest_mm']], [7 + gap, 7])
 
     @unittest.skipUnless(RUNTIME, 'Set NX_EXAMPLE_PE_RUNTIME to a prepared Physical Engineering runtime')
     def test_physical_engineering(self):

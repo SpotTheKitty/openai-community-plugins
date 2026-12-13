@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 550" width="1200" height="550" font-family="Arial, Helvetica, sans-serif" role="img">
-<title>The 2 mm shift. Move the cutout to clear connector J1.</title>
-<desc>Board B overlaps the original panel by 4 cubic millimeters. Recentring the opening restores 1.50 millimeters clearance.</desc>
-<rect width="1200" height="550" rx="16" fill="#f1f5f6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 654" width="1200" height="654" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>The 2 mm shift. Can we keep the panels we already cut?</title>
+<desc>Board B overlaps the original panel by 4 cubic millimeters. Recentering restores a 1.50 millimeter gap and requires material on the left.</desc>
+<rect width="1200" height="654" rx="16" fill="#f1f5f6"/>
 <rect x="796" y="20" width="384" height="510" rx="12" fill="#fff" stroke="#d1dfe1"/>
-<text x="40" y="55" font-size="29" font-weight="bold" fill="#142d37">The 2 mm shift</text>
+<text x="40" y="55" font-size="29" font-weight="bold" fill="#142d37">Can we keep the panels we already cut?</text>
 <text x="40" y="84" font-size="17" fill="#435968">Board B · J1 moved 2 mm to the right · 0.50 mm minimum clearance</text>
 <g transform="translate(5 71) scale(.97)"><title id="model-title">Board and enclosure, axonometric projection</title><desc id="model-desc">Panel opening 13 mm wide at X 0.00. Connector center X 2.00. Penetration 0.50 mm.</desc><defs>
     <linearGradient id="panel" x1='0' y1='0' x2='100%' y2='90%'><stop offset="0%" stop-color="#fefefe"/><stop offset="20%" stop-color="#dbe4ea"/><stop offset="40%" stop-color="#d5dfe5"/><stop offset="60%" stop-color="#e9eef2"/><stop offset="80%" stop-color="#ccd7df"/><stop offset="100%" stop-color="#b6c4cd"/></linearGradient>
@@ -49,4 +49,12 @@
         <path d="M0 0V4" stroke="#c43518" stroke-width="2"/>
       </pattern>
     </defs><rect x="0" y="36" width="75" height="63" rx="0" fill="url(#wall2)" /><rect x="257" y="36" width="75" height="63" rx="0" fill="url(#wall2)" /><path d="M75 36v63M257 36v63" fill="none" stroke="#435c66" stroke-width="1.4" /><rect x="96" y="43" width="140" height="49" rx="0" fill="#d3e7e4" stroke="#316b62" stroke-width="1.3"/><text x="166" y="72" font-size="13.5" fill="#164d48" text-anchor="middle" class="technical">J1   10.00</text><path d="M75 31V18H257V31M72 21l6 -6M254 21l6 -6" fill="none" stroke="#435c66" stroke-width="1.2" /><rect x="113" y="5" width="106" height="24" rx="0" fill="white" /><text x="166" y="22.5" font-size="13.5" fill="#435c66" text-anchor="middle" class="technical">13.00 mm</text><rect x="75" y="43" width="21" height="49" rx="0" fill="#b0efd6" /><path d="M85.5 84V108H0" fill="none" stroke="#056c60" stroke-width="1.15" /><circle cx="85.5" cy="84" r="2.45" fill="#056c60" /><text x="0" y="126" font-size="13" fill="#056c60" text-anchor="start" font-weight="550">L · 1.50 mm gap</text><rect x="236" y="43" width="21" height="49" rx="0" fill="#b0efd6" /><path d="M246.5 84V108H332" fill="none" stroke="#056c60" stroke-width="1.15" /><circle cx="246.5" cy="84" r="2.45" fill="#056c60" /><text x="332" y="126" font-size="13" fill="#056c60" text-anchor="end" font-weight="550">R · 1.50 mm gap</text></g>
+<rect x="20" y="548" width="1160" height="86" rx="12" fill="#fff" stroke="#d1dfe1"/>
+<g transform="translate(34 553) scale(.84)"><g transform="translate(108 45) scale(4.4)"><rect x="-24" y="-10" width="48" height="20" rx="3" fill="#dfe8ed" stroke="#9bafba" stroke-width=".2"/><circle cx="-19" cy="0" r="2.8" fill="#c2cfd6" /><circle cx="-19" cy="0" r="1.6" fill="white" /><circle cx="19" cy="0" r="2.8" fill="#c2cfd6" /><circle cx="19" cy="0" r="1.6" fill="white" /><circle cx="-12" cy="-6" r="1" fill="white" /><rect x="-4.5" y="-4" width="13" height="8" rx="0" fill="white" /><rect x="-6.5" y="-4" width="2" height="8" rx="0" fill="#5547b7" /><rect x="6.5" y="-4" width="2" height="8" rx="0" fill="#b66308" /><rect x="-4.5" y="-4" width="13" height="8" rx="0" fill="none" stroke="#203a45" stroke-width=".2"/><rect x="-6.5" y="-4" width="13" height="8" rx="0" fill="none" stroke="#546b76" stroke-width=".35" stroke-dasharray=".75 .55"/></g></g>
+<text x="238" y="582" font-size="20" font-weight="bold" fill="#162830">Same volume. Different panel.</text>
+<text x="238" y="609" font-size="17" fill="#435968">Cutting alone cannot restore the left edge.</text>
+<rect x="797" y="568" width="13" height="13" rx="2" fill="#5547b7"/>
+<rect x="797" y="599" width="13" height="13" rx="2" fill="#b66308"/>
+<g font-size="18" fill="#162830"><text x="824" y="581">32.00 mm³ added on the left</text>
+<text x="824" y="612">32.00 mm³ removed on the right</text></g>
 </svg>

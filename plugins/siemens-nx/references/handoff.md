@@ -87,3 +87,18 @@ The record command above is for the shifted failure. Omit the interference outpu
 On the NX side, call `nx_verify_handoff` with the original review ID and request digest after returning the fit folder, or use `node runtime/cli.mjs verify DIRECTORY ORIGINAL_DIGEST` from the installed root. A supplied report is reconciled without invoking a geometry engine. The verifier checks the input digests, pose, threshold, distinct solid pairs, closest points and summary. Standalone output hashes are checked against the report. Use the Physical Engineering exchange record to detect edits to that engine's output files. A changed input requires a fresh measurement, even if its bounds are identical.
 
 Positive common volume always fails. With no overlap, the smallest gap must meet the inclusive threshold. An absolute roundoff allowance of 10⁻⁹ mm applies only to positive separations. Contact fails a positive minimum. A positive nominal result still leaves board population, manufacturing tolerance, insertion access and hardware validation to the responsible engineer. On failure, return the limiting location, the required clearance and a candidate change to the NX owner. Remeasure the revised export against the same board.
+
+## Compare two revisions
+
+Keep the failed review intact. Measure the candidate using the identical placed board, revision label, solid count and clearance requirement. Use two distinct reviews under the configured workspace. For a one-solid enclosure in each review, the following read-only tool opens both panel STEP files in the standalone OCP interpreter. Supply the retained identifiers and original request digests.
+
+```sh
+node runtime/cli.mjs call nx_compare_revisions "{
+  \"before_review_id\": \"$BEFORE_ID\", \"before_request_sha256\": \"$BEFORE_SHA256\",
+  \"after_review_id\": \"$AFTER_ID\", \"after_request_sha256\": \"$AFTER_SHA256\"
+}"
+```
+
+The tool reconciles both saved fits, measures both solid differences and checks the shared volume against the material balance. It rejects a changed board, limit, missing fit or inconsistent evidence. Report the two panel hashes and both fit digests alongside the result. Each direction includes its full volume and count, plus the first 16 regions with bounding boxes. The comparison assumes the two exports already use the same engineering frame. It does not align them or infer whether a change was authorized.
+
+**Removed** is material present only in the original. **Added** is material required only in the candidate. Equal part volumes can conceal large changes. In Port Shift the +2 mm option removes a 2 × 2 × 8 mm strip on the right and requires the same amount on the left. The 4 mm³ overlap in the original fit is a different measurement. Added material rules out cutting alone. An apparent removal-only change still needs tolerances, stock, process and access review.

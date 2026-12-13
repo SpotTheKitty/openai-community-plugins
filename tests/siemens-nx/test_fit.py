@@ -37,6 +37,7 @@ class StandaloneFit(unittest.TestCase):
 
     def test_all_six_cases(self):
         fixture = json.loads((PLUGIN / 'examples/port-shift/cases.json').read_bytes())
+        board_b = digest(PLUGIN / 'examples/port-shift/step/board-b.step')
         for case in fixture['cases']:
             with self.subTest(case=case['id']):
                 review = self.work / case['id']
@@ -52,6 +53,9 @@ class StandaloneFit(unittest.TestCase):
                 self.assertEqual(verified['overlap_count'], case['overlap_count'])
                 dest = review / 'fit'
                 report = json.loads((dest / 'fit.json').read_bytes())
+                if case['id'] != 'baseline':
+                    self.assertEqual(digest(review / 'exchange/board.step'), board_b)
+                    self.assertEqual(report['inputs']['moving']['sha256'], board_b)
                 self.assertEqual(report['summary'], summary)
                 self.assertEqual(report['request_sha256'], receipt['request_sha256'])
                 self.assertEqual(len(report['pairs']), 17)
@@ -60,6 +64,23 @@ class StandaloneFit(unittest.TestCase):
                 self.assertEqual((dest / 'interference.step').exists(), bool(case['overlap_count']))
                 for file, meta in report['outputs'].items():
                     self.assertEqual(digest(dest / file), meta['sha256'])
+
+    def test_only_the_aperture_changes(self):
+        # Reconstruct the drawing independently, including the indexing hole,
+        # outside rounds and counterbores. Equal total volume is insufficient.
+        probe = Path(__file__).resolve().parent / 'geometry/measure_panels.py'
+        panels = self.invoke(PYTHON, '-I', '-B', probe)
+        # Volumes of individual strips removed from and added to Panel A.
+        expected = {'a': ([], []), 'contact': ([8], [8]), 'limit': ([16], [16]),
+                    'b': ([32], [32]), 'wide': ([24, 24], [])}
+        self.assertEqual(panels.keys(), expected.keys())
+        for name, (removed, added) in expected.items():
+            with self.subTest(panel=name):
+                panel = panels[name]
+                self.assertEqual(panel['missing'], [])
+                self.assertEqual(panel['extra'], [])
+                self.assertEqual([round(v, 6) for v in panel['removed']], removed)
+                self.assertEqual([round(v, 6) for v in panel['added']], added)
 
     def test_tool_round_trip_and_no_overwrite(self):
         staged = self.invoke('node', CLI, 'call', 'nx_prepare_example', '{"case_id":"shifted"}')
