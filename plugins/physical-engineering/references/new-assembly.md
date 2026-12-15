@@ -19,6 +19,7 @@ Save the following four files under `my-design/`. The gauge is purely mechanical
   "mechanical_only": true,
   "display": {
     "title": "Slot gauge", "subtitle": "Two removable jaws",
+    "camera": {"yaw_deg": -167, "elevation_deg": 34, "zoom": 1},
     "focus": "right", "focus_label": "Right jaw", "explode": {"right": 0.5}
   },
   "bom": {"title": "Slot gauge", "scopes": ["Fitted", "Tools"]},
