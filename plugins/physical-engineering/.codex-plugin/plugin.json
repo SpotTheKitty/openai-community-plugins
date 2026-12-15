@@ -31,7 +31,7 @@
   "interface": {
     "displayName": "Physical Engineering",
     "shortDescription": "Design and verify hardware",
-    "longDescription": "Build editable Python CAD, measure clearance between STEP exports and check simulation results. Trace which parts and tests a change affects, then hand off the revised design with its evidence. Native PCB editing and checks use KiCad. Other board editors can supply exports and reports. Running MuJoCo or Isaac Sim requires a separate installation.",
+    "longDescription": "Build editable Python CAD, measure clearance between STEP exports and check simulation results. Trace which parts and tests a change affects, then hand off the revised design with its evidence. Native PCB editing and checks use KiCad. Other board editors can supply exports and reports. Running simulations (eg MuJoCo or Isaac Sim) requires a separate installation.",
     "developerName": "Tony Loehr",
     "category": "Developer Tools",
     "websiteURL": "https://github.com/openai/community-plugins/tree/main/plugins/physical-engineering",
