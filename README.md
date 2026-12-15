@@ -126,7 +126,7 @@ are picked up.
 | [React Native to SwiftUI](plugins/react-native-to-swiftui/README.md)           | Plan a bounded React Native/Expo feature migration, then port one explicitly approved slice with deterministic SwiftUI parity checks. | [Guide](plugins/react-native-to-swiftui/README.md) |
 | [Autodesk Fusion](plugins/autodesk-fusion/README.md) | Connect typed CAD/CAM operations, scoped Autodesk data, reviewed cloud recipes and engineering evidence; live qualification required. | [Guide](plugins/autodesk-fusion/README.md) |
 | [Siemens NX](plugins/siemens-nx/README.md) | Review an NX part change, compare material and verify fit. Native operations require licensed Windows qualification. | [The 2 mm shift](plugins/siemens-nx/examples/port-shift/README.md) |
-| [Physical Engineering](plugins/physical-engineering/README.md) | Design parts and KiCad boards together. Check fit, run simulations and trace which results a revision affects. | [Lantern 65 Studio](docs/media/physical-engineering/lantern-65-studio/README.md) · [Watch the flight](docs/media/physical-engineering/lantern-65-studio/README.md#four-rings-and-a-roll) · [Examples](docs/media/physical-engineering/README.md) |
+| [Physical Engineering](plugins/physical-engineering/README.md) | Design parts and assemblies, check fit and motion, and trace which results a revision affects. | [Lantern 65 Studio](docs/media/physical-engineering/lantern-65-studio/README.md) · [Watch the flight](docs/media/physical-engineering/lantern-65-studio/README.md#four-rings-and-a-roll) · [Examples](docs/media/physical-engineering/README.md) |
 | [PCBA Engineering](plugins/pcba-engineering/README.md) | Reconcile assembly data, apply bounded revisions, and independently verify an offline PCBA handoff. | [Guide](plugins/pcba-engineering/README.md) · [2:27 demo](docs/media/pcba-engineering/README.md) |
 
 Grafana Observability requires Codex and Node.js 22.19 or newer. Its manifest
@@ -178,7 +178,7 @@ Use $setup-autodesk-fusion to check the synthetic fixture and explain the availa
 Use $use-nx to review the 2 mm connector shift. Which panels can we keep, and can we recut existing stock? Keep Board B fixed.
 ```
 
-Physical Engineering connects mechanical CAD, KiCad and simulation. In **[Lantern 65 Studio](docs/media/physical-engineering/lantern-65-studio/README.md)**, follow one flight controller from the first fit check to a four-ring course in NVIDIA Isaac Sim on Brev.
+Physical Engineering connects mechanical design, electronics and simulation. In **[Lantern 65 Studio](docs/media/physical-engineering/lantern-65-studio/README.md)**, follow one flight controller from the first fit check to a four-ring course in NVIDIA Isaac Sim on Brev.
 
 | [1. CAD](docs/media/physical-engineering/lantern-65-studio/fit/README.md) | [2. PCB Design](plugins/physical-engineering/references/lantern-65-studio/README.md#2-trace-a-signal-to-a-physical-location) | [3. Simulation](docs/media/physical-engineering/lantern-65-studio/README.md#four-rings-and-a-roll) |
 | --- | --- | --- |
