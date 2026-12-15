@@ -1,6 +1,6 @@
 {
   "name": "siemens-nx",
-  "version": "0.1.0-preview.2",
+  "version": "0.1.0-preview.3",
   "description": "Inspect an NX part, revise a named dimension on a copy and compare what changed. Check enclosure clearance and material differences with local STEP files.",
   "author": {
     "name": "Tony Loehr",

@@ -338,14 +338,25 @@ class JournalTest(unittest.TestCase):
         self.p.nx.StepCreator = Obj(ExportAsOption=Obj(Ap242="242"),
                                     ExportFromOption=Obj(DisplayPart="display"))
         self.p.nx.ObjectSelector = Obj(Scope=Obj(SelectedObjects="selected"))
+
+        def translate():
+            # FILE_NAME.authorisation must be a string before the translator runs.
+            self.assertEqual(builder.Authorization, "For review only")
+            # NX 2512 can report a successful translation with only view records.
+            records = b"#1=CAMERA_MODEL_D3('View',#2,#3);"
+            if builder.LayerMask == "1-256":
+                records = b"#1=MANIFOLD_SOLID_BREP('',#2);#2=ADVANCED_FACE('',(),#3,.T.);"
+            path.write_bytes(b"ISO-10303-21;\n" + b" " * 140 + records + b"END-ISO-10303-21;")
+
         builder = Obj(ObjectTypes=Obj(), ExportSelectionBlock=Obj(SelectionComp=Mock()),
-                      Validate=lambda: True, Commit=Mock(side_effect=lambda: path.write_bytes(
-                          b"ISO-10303-21;\n" + b" " * 140 + b"#1=MANIFOLD_SOLID_BREP('',#2);"
-                          b"#2=ADVANCED_FACE('',(),#3,.T.);END-ISO-10303-21;")), Destroy=Mock())
+                      LayerMask="", Authorization="", Validate=lambda: True,
+                      Commit=Mock(side_effect=translate), Destroy=Mock())
         self.p.session.DexManager = Obj(CreateStepCreator=lambda: builder)
         self.assertEqual(self.invoke("export")["status"], "ok")
         self.assertEqual((builder.ExportAs, builder.OutputFile, builder.ProcessHoldFlag),
                          ("242", str(path), True))
+        self.assertEqual(builder.LayerMask, "1-256")
+        self.assertEqual(builder.ExportSelectionBlock.SelectionScope, "selected")
         self.assertEqual(vars(builder.ObjectTypes),
                          {"Solids": True, "Surfaces": False, "Curves": False, "Annotations": False})
         builder.ExportSelectionBlock.SelectionComp.Add.assert_called_once_with(self.p.part.Bodies)
