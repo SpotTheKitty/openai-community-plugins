@@ -313,6 +313,11 @@ def export_step(nx, session, part, path):
     try:
         builder.ExportAs = nx.StepCreator.ExportAsOption.Ap242
         builder.ExportFrom = nx.StepCreator.ExportFromOption.DisplayPart
+        # NX 2512 batch can export just model views when the layer mask is unset.
+        # The explicit selection below still restricts output to the checked bodies.
+        builder.LayerMask = "1-256"
+        # The default FILE_NAME authorisation is not a string on NX 2512.4001.
+        builder.Authorization = "For review only"
         builder.InputFile = part.FullPath
         builder.OutputFile = str(path)
         builder.ObjectTypes.Solids = True
